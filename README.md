@@ -151,7 +151,7 @@ For each candidate pair $(O_i, O_j)$, the engine evaluates six complementary dim
    - **Month & Year Boundary Tolerance**: Evaluates boundary crossing with a 1-day buffer (e.g. Dec 31 $\leftrightarrow$ Jan 1, Oct 31 $\leftrightarrow$ Nov 1).
    - **Missing DOB**: $0.50$ (uninformative neutral baseline).
    - **Confirmed Biological Conflict**: $> 2$ days discrepancy or incompatible years/months sets $S_{\text{dob}} = 0.0$ and triggers `dob_conflict = True` (hard cannot-link block).
-   - *(Detailed documentation in [`DateOfBirth.md`](file:///home/jeromemassot/Projects/Trajectories/DateOfBirth.md))*
+   - *(Detailed documentation in [`DateOfBirth.md`](DateOfBirth.md))*
 
 3. **Email Address Agreement & Lifecycle Evolution ($S_{\text{email}} \in [0, 1]$)**:
    - **Realistic Evolution Model**: Individuals typically surface one active personal email address and at most one professional work email per observation. Personal emails evolve over time (e.g. surname changes upon marriage or domain transitions), while work emails are active only during employment.
@@ -174,7 +174,7 @@ For each candidate pair $(O_i, O_j)$, the engine evaluates six complementary dim
        $$S_{\text{locality}} = 0.5 + 0.5 \times \exp\left(-\frac{\Delta t}{180}\right) \times \exp\left(-\frac{d}{25}\right), \quad S_{\text{reloc}} = 1.0$$
      - **Regime 2: Inter-City Relocations ($d > 50\text{ km}$)**: Relocation plausibility evaluated based on elapsed time and anchor continuity. Rapid alternation between distant cities without anchor continuity ($\Delta t < 14\text{ days}$) is heavily penalized ($0.10$), whereas relocations separated by weeks or months receive plausible scores ($0.70$–$0.80$).
      - **Kinematic Impossibility**: Same-day sightings across distant cities ($d > 50\text{ km}, \Delta t = 0\text{ days}$) trigger a hard cannot-link block.
-   - *(Detailed documentation in [`RelocationBehavior.md`](file:///home/jeromemassot/Projects/Trajectories/RelocationBehavior.md))*
+   - *(Detailed documentation in [`RelocationBehavior.md`](RelocationBehavior.md))*
 
 6. **Co-occurrence & Context ($S_{\text{context}} \in [0, 1]$)**:
    - Shared persistent hardware / ad token (12-character SHA-256 digital fingerprint): $+0.98$ (can be toggled on/off in UI to evaluate clustering impact).
@@ -283,7 +283,7 @@ The synthetic observation feed ([`backend/data_gen.py`](backend/data_gen.py)) mo
    - Emits a mix of exact full dates (`"YYYY-MM-DD"`), year-only (`"YYYY"`), year-month (`"YYYY-MM"`), and $\pm 1$ day shifted dates to simulate collection errors.
 4. **Anti-Oscillation Guarantee**:
    - Observations cycle through verified authentic street addresses, guaranteeing that consecutive observations for an individual never repeat identical coordinates ($c_t \neq c_{t-1}$).
-- *(Detailed documentation in [`DataGeneration.md`](file:///home/jeromemassot/Projects/Trajectories/DataGeneration.md), [`RelocationBehavior.md`](file:///home/jeromemassot/Projects/Trajectories/RelocationBehavior.md), and [`DateOfBirth.md`](file:///home/jeromemassot/Projects/Trajectories/DateOfBirth.md))*
+- *(Detailed documentation in [`DataGeneration.md`](DataGeneration.md), [`RelocationBehavior.md`](RelocationBehavior.md), and [`DateOfBirth.md`](DateOfBirth.md))*
 
 ---
 
@@ -338,12 +338,14 @@ The application features a single-page web interface served directly by the zero
 ```
 Trajectories/
 ├── backend/
-│   ├── resolution.py          # Core resolution engine: blocking, scoring, clustering, evaluation
-│   ├── server.py              # Zero-dependency HTTP server, static file server & REST API (/api/generate)
-│   ├── data_gen.py            # Parameterized synthetic population & noisy observation generator
+│   ├── resolution.py             # Core resolution engine: blocking, scoring, clustering, evaluation
+│   ├── server.py                 # Zero-dependency HTTP server, static file server & REST API (/api/generate)
+│   ├── data_gen.py               # Parameterized synthetic population & noisy observation generator
+│   ├── massive_gen.py            # Streaming batch generator (JSONL/CSV) with O(1) worker memory
 │   ├── tests/
-│   │   ├── test_resolution.py # Automated unit tests for engine, scoring & clustering
-│   │   └── test_data_gen.py   # Automated unit tests for generator parameterization & summaries
+│   │   ├── test_resolution.py    # Automated unit tests for engine, scoring & clustering
+│   │   ├── test_data_gen.py      # Automated unit tests for generator parameterization & summaries
+│   │   └── test_distributions.py # Automated unit tests for mobility tiers, gender, & streaming batch
 │   └── data/
 │       └── mock_observations.json # Pre-generated benchmark dataset (306 obs, 30 entities)
 ├── frontend/
@@ -358,10 +360,10 @@ Trajectories/
 ```
 
 ### Key Modules:
-- [`backend/resolution.py`](file:///home/jeromemassot/Projects/Trajectories/backend/resolution.py): Independent algorithmic core with zero external dependencies. Contains hand-rolled string metrics (Jaro-Winkler, Soundex), Haversine spatial calculations, dual-regime spatial modeling, boundary-tolerant DOB scoring, Union-Find with transitive cannot-link constraints, and $O(N)$ contingency evaluation.
-- [`backend/server.py`](file:///home/jeromemassot/Projects/Trajectories/backend/server.py): Implemented using Python's standard `http.server.ThreadingHTTPServer`. Exposes `/api/dataset`, `/api/resolve`, and `/api/generate`. Precomputes invariant candidate features to enable sub-15ms re-scoring on live parameter changes.
-- [`backend/data_gen.py`](file:///home/jeromemassot/Projects/Trajectories/backend/data_gen.py): Fully parameterized generator producing authentic synthetic populations across three mobility archetypes, confounder cohorts, realistic DOB noise, and verified street addresses across 33 US cities.
-- [`frontend/app.js`](file:///home/jeromemassot/Projects/Trajectories/frontend/app.js): Vanilla JavaScript controller managing UI state, API communication, dynamic Leaflet map tile rendering, timeline animation playback, and generator controls.
+- [`backend/resolution.py`](backend/resolution.py): Independent algorithmic core with zero external dependencies. Contains hand-rolled string metrics (Jaro-Winkler, Soundex), Haversine spatial calculations, dual-regime spatial modeling, boundary-tolerant DOB scoring, Union-Find with transitive cannot-link constraints, and $O(N)$ contingency evaluation.
+- [`backend/server.py`](backend/server.py): Implemented using Python's standard `http.server.ThreadingHTTPServer`. Exposes `/api/dataset`, `/api/resolve`, and `/api/generate`. Precomputes invariant candidate features to enable sub-15ms re-scoring on live parameter changes.
+- [`backend/data_gen.py`](backend/data_gen.py): Fully parameterized generator producing authentic synthetic populations across three mobility archetypes, confounder cohorts, realistic DOB noise, and verified street addresses across 33 US cities.
+- [`frontend/app.js`](frontend/app.js): Vanilla JavaScript controller managing UI state, API communication, dynamic Leaflet map tile rendering, timeline animation playback, and generator controls.
 
 ---
 
@@ -399,7 +401,7 @@ The repository includes a comprehensive unit and integration test suite covering
 python3 -m unittest discover -s backend/tests -v
 ```
 
-### Test Coverage Highlights (29 Tests):
+### Test Coverage Highlights (49 Tests):
 - `test_dob_score`: Exact full matches, partial year-month, partial year-only, $\pm 1$ day off, $\pm 2$ days off, boundary transitions (Dec 31 $\leftrightarrow$ Jan 1), and confirmed conflicts.
 - `test_observation_dob_noise_diversity`: Verifies presence of year-only, year-month, and shifted DOB records in synthetic data.
 - `test_make_population_defaults`: Validates 306 observations across 30 entities on standard benchmark.

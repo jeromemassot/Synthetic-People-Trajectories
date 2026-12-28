@@ -1,6 +1,6 @@
 # Data Generation & Human Mobility Archetypes
 
-This document details the synthetic data generation engine ([`backend/data_gen.py`](file:///home/jeromemassot/Projects/Trajectories/backend/data_gen.py)) used in the Trajectories Entity Resolution platform. It describes the design rationale, the three human mobility archetypes, confounder models, kinematic constraints, and benchmark verification metrics.
+This document details the synthetic data generation engine ([`backend/data_gen.py`](backend/data_gen.py)) used in the Trajectories Entity Resolution platform. It describes the design rationale, the three human mobility archetypes, confounder models, kinematic constraints, and benchmark verification metrics.
 
 ---
 
@@ -147,7 +147,7 @@ In real-world public records, credit data, and digital observations, dates of bi
 4. **Unrecorded / Missing**: ~6% of observations have `None`.
 5. **Exact Full Date (`"YYYY-MM-DD"`)**: ~62% of observations have the exact full date.
 
-### Resolution Engine Tolerance ([`backend/resolution.py`](file:///home/jeromemassot/Projects/Trajectories/backend/resolution.py))
+### Resolution Engine Tolerance ([`backend/resolution.py`](backend/resolution.py))
 `dob_score(o1, o2)` accommodates this noise without triggering false hard blocks:
 - **Full exact match**: $1.00$, `conflict = False`.
 - **Full dates, $\Delta t = 1$ day**: $0.88$, `conflict = False` (supports month/year boundaries e.g. Dec 31 $\leftrightarrow$ Jan 1).
@@ -159,7 +159,7 @@ In real-world public records, credit data, and digital observations, dates of bi
 
 ## 7. Verification & Benchmark Metrics
 
-The generated dataset ([`backend/data/mock_observations.json`](file:///home/jeromemassot/Projects/Trajectories/backend/data/mock_observations.json)) was evaluated against the resolution engine at a clustering threshold of $0.65$:
+The generated dataset ([`backend/data/mock_observations.json`](backend/data/mock_observations.json)) was evaluated against the resolution engine at a clustering threshold of $0.65$:
 
 | Metric | Measured Value | Benchmark Target |
 | :--- | :--- | :--- |
