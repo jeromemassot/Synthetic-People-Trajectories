@@ -151,7 +151,7 @@ For each candidate pair $(O_i, O_j)$, the engine evaluates six complementary dim
    - **Month & Year Boundary Tolerance**: Evaluates boundary crossing with a 1-day buffer (e.g. Dec 31 $\leftrightarrow$ Jan 1, Oct 31 $\leftrightarrow$ Nov 1).
    - **Missing DOB**: $0.50$ (uninformative neutral baseline).
    - **Confirmed Biological Conflict**: $> 2$ days discrepancy or incompatible years/months sets $S_{\text{dob}} = 0.0$ and triggers `dob_conflict = True` (hard cannot-link block).
-   - *(Detailed documentation in [`DateOfBirth.md`](DateOfBirth.md))*
+   - *(Detailed documentation in [`Documentation/DateOfBirth.md`](Documentation/DateOfBirth.md))*
 
 3. **Email Address Agreement & Lifecycle Evolution ($S_{\text{email}} \in [0, 1]$)**:
    - **Realistic Evolution Model**: Individuals typically surface one active personal email address and at most one professional work email per observation. Personal emails evolve over time (e.g. surname changes upon marriage or domain transitions), while work emails are active only during employment.
@@ -174,7 +174,7 @@ For each candidate pair $(O_i, O_j)$, the engine evaluates six complementary dim
        $$S_{\text{locality}} = 0.5 + 0.5 \times \exp\left(-\frac{\Delta t}{180}\right) \times \exp\left(-\frac{d}{25}\right), \quad S_{\text{reloc}} = 1.0$$
      - **Regime 2: Inter-City Relocations ($d > 50\text{ km}$)**: Relocation plausibility evaluated based on elapsed time and anchor continuity. Rapid alternation between distant cities without anchor continuity ($\Delta t < 14\text{ days}$) is heavily penalized ($0.10$), whereas relocations separated by weeks or months receive plausible scores ($0.70$–$0.80$).
      - **Kinematic Impossibility**: Same-day sightings across distant cities ($d > 50\text{ km}, \Delta t = 0\text{ days}$) trigger a hard cannot-link block.
-   - *(Detailed documentation in [`RelocationBehavior.md`](RelocationBehavior.md))*
+   - *(Detailed documentation in [`Documentation/RelocationBehavior.md`](Documentation/RelocationBehavior.md))*
 
 6. **Co-occurrence & Context ($S_{\text{context}} \in [0, 1]$)**:
    - Shared persistent hardware / ad token (12-character SHA-256 digital fingerprint): $+0.98$ (can be toggled on/off in UI to evaluate clustering impact).
@@ -283,7 +283,7 @@ The synthetic observation feed ([`backend/data_gen.py`](backend/data_gen.py)) mo
    - Emits a mix of exact full dates (`"YYYY-MM-DD"`), year-only (`"YYYY"`), year-month (`"YYYY-MM"`), and $\pm 1$ day shifted dates to simulate collection errors.
 4. **Anti-Oscillation Guarantee**:
    - Observations cycle through verified authentic street addresses, guaranteeing that consecutive observations for an individual never repeat identical coordinates ($c_t \neq c_{t-1}$).
-- *(Detailed documentation in [`DataGeneration.md`](DataGeneration.md), [`RelocationBehavior.md`](RelocationBehavior.md), and [`DateOfBirth.md`](DateOfBirth.md))*
+- *(Detailed documentation in [`Documentation/DataGeneration.md`](Documentation/DataGeneration.md), [`Documentation/RelocationBehavior.md`](Documentation/RelocationBehavior.md), and [`Documentation/DateOfBirth.md`](Documentation/DateOfBirth.md))*
 
 ---
 
@@ -352,11 +352,13 @@ Trajectories/
 │   ├── index.html             # Web application markup with Leaflet & Data Generator tab
 │   ├── styles.css             # Responsive styling with light/dark theme CSS variables
 │   └── app.js                 # State manager, map timeline player, and generator controller
-├── DataGeneration.md          # In-depth design documentation for 3 mobility archetypes & kinematics
-├── RelocationBehavior.md      # In-depth design documentation for dual-regime spatial modeling
-├── DateOfBirth.md             # In-depth design documentation for DOB noise & boundary tolerance
-├── README.md                  # Platform overview & comprehensive documentation
-└── THOUGHTS.md                # Technical design notes, complexity analysis & roadmap
+├── Documentation/
+│   ├── DataGeneration.md     # In-depth design documentation for 3 mobility archetypes & kinematics
+│   ├── RelocationBehavior.md # In-depth design documentation for dual-regime spatial modeling
+│   ├── DateOfBirth.md        # In-depth design documentation for DOB noise & boundary tolerance
+│   └── codebase-analysis.md  # Technical analysis, quality scorecard & architectural roadmap
+├── LICENSE                   # Apache-2.0 license
+└── README.md                 # Platform overview & comprehensive documentation
 ```
 
 ### Key Modules:

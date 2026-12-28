@@ -1,6 +1,6 @@
 # Human-Centric Relocation Behavior & Spatial Modeling
 
-This document details the architectural and algorithmic overhaul of the spatial-temporal and relocation engine in the Trajectories Entity Resolution platform ([`backend/resolution.py`](backend/resolution.py)).
+This document details the architectural and algorithmic overhaul of the spatial-temporal and relocation engine in the Trajectories Entity Resolution platform ([`backend/resolution.py`](../backend/resolution.py)).
 
 ---
 
@@ -148,9 +148,9 @@ For entities in moving tiers, the number of residential transitions $M_i$ throug
 
 ## 5. Frontend UI & Explainability Overhaul
 
-1. **Pairs Table Inspection ([`frontend/index.html`](frontend/index.html))**:
+1. **Pairs Table Inspection ([`frontend/index.html`](../frontend/index.html))**:
    - Replaced table column `Velocity (km/h)` with `Reloc. Plaus.` and `Locality`.
-2. **Trajectory Segment Tooltips & Timeline Player ([`frontend/app.js`](frontend/app.js))**:
+2. **Trajectory Segment Tooltips & Timeline Player ([`frontend/app.js`](../frontend/app.js))**:
    - Replaced mechanical velocity strings with semantic, human-readable explanations:
      - **Local area**: *"Local area: 2.1 km apart over 14 days (habitual activity zone)"*
      - **Plausible relocation**: *"Plausible inter-city relocation: 1,425 km across 262 days (supported by anchor continuity)"*
@@ -162,7 +162,7 @@ For entities in moving tiers, the number of residential transitions $M_i$ throug
 
 ## 6. Verification & Benchmark Metrics
 
-The overhauled model was evaluated on the 314-observation benchmark dataset ([`backend/data/mock_observations.json`](backend/data/mock_observations.json)):
+The overhauled model was evaluated on the 314-observation benchmark dataset ([`backend/data/mock_observations.json`](../backend/data/mock_observations.json)):
 
 | Benchmark Metric | Measured Result | Target |
 | :--- | :--- | :--- |

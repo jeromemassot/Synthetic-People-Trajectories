@@ -356,3 +356,29 @@ In real-world intelligence and master data systems, this reflects genuine operat
 The Trajectories prototype is a well-conceived, elegant, and highly pedagogical demonstration of temporal entity resolution. Its zero-dependency implementation, auditable feature scoring, and interactive UI make it a compelling proof of concept.
 
 By addressing the identified architectural findings—specifically propagating DOB conflicts as cannot-link constraints, fixing the dictionary lookup overhead, repairing the missing distance neutral value, and caching invariant pairwise features—the system transitions from an interesting demo to a high-performance, robust entity resolution engine.
+
+---
+
+## 7. Current Status & Quality Scorecard (Updated 2026-12-28)
+
+### Implemented Improvements Since Initial Analysis
+Most of the Phase 1 items and several Phase 2 items above have since been implemented:
+- **Algorithmic & Performance Fixes**: `dob_conflict` is propagated into `hard_blocks` in `cluster_pairs`, `accepted_set` (`(i, j)` tuple set) replaced the $O(E^2)$ list scan in `resolve()`, missing spatial coordinates return neutral `0.5` scores, `evaluate()` uses an $O(N)$ contingency table, and `server.py` caches `CANDIDATE_FEATURES` for sub-15ms live re-scoring.
+- **Interactive Map & Generator**: Replaced the static SVG map with a dynamic Leaflet.js map + timeline player, and added `backend/massive_gen.py` for streaming JSONL/CSV generation.
+- **Automated Testing & CI**: Added 49 unit and integration tests across `backend/tests/` (`test_resolution.py`, `test_data_gen.py`, `test_distributions.py`) and a GitHub Actions workflow (`.github/workflows/ci.yml`) running `unittest` on Python 3.8 and 3.12.
+- **Public-Readiness & Security Hardening**:
+  - Replaced hardcoded local `/home/...` paths in `backend/data_gen.py` and documentation with portable relative paths.
+  - Added `DATA_LOCK` (`threading.Lock`) in `backend/server.py` around `OBSERVATIONS` and `CANDIDATE_FEATURES`, restricted `/api/generate/batch` `output_path` to `backend/data`, and defaulted the server bind address to `127.0.0.1`.
+  - Added an Apache-2.0 `LICENSE` and updated `.gitignore` for `.pytest_cache/` and generated batch outputs.
+
+### Topic Quality Scorecard (0–5)
+
+| Topic | Score (0–5) | Notes |
+| :--- | :---: | :--- |
+| **Algorithmic Core & Explainability** | **4.5 / 5** | Zero-dependency 4-stage pipeline with per-pair feature breakdowns and transitive cannot-link constraints. |
+| **Data Generation & Realism** | **4.5 / 5** | Realistic mobility tiers, marriage/divorce surname dynamics, phone reallocation, DOB noise, and streaming batch export (`data_gen.py` / `massive_gen.py` are large files that could be further modularized). |
+| **Automated Testing & Verification** | **4.5 / 5** | 49 passing unit/integration tests + CI; missing HTTP endpoint tests for `server.py` and frontend UI tests. |
+| **Documentation & Accuracy** | **4.5 / 5** | Comprehensive, portable markdown documentation organized under `Documentation/` alongside root `README.md`. |
+| **Frontend Architecture & UI** | **3.5 / 5** | Rich Leaflet map, timeline player, and generator UI with SRI hashes; `frontend/app.js` (2,378 lines) is monolithic and uses `innerHTML` templates for synthetic data. |
+| **Security & Concurrency Hygiene** | **4.0 / 5** | No secrets/PII; `DATA_LOCK`, `backend/data` batch path containment, static path traversal check, and `127.0.0.1` default bind. |
+| **Public Open-Source Readiness** | **4.5 / 5** | Zero-dependency runtime, Apache-2.0 `LICENSE`, GitHub Actions CI, and clean `.gitignore`. |
