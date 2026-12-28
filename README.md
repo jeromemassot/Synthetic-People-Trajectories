@@ -12,6 +12,8 @@
 
 Given a noisy, independently timestamped stream of observations (such as administrative logs, sensor records, address registrations, or travel sightings), **Trajectories** estimates the probability that disparate observations represent the same real-world human being across years of life events—reconstructing their true chronological paths ("trajectories") while enforcing biological and physical laws.
 
+![Trajectories Temporal Entity Resolution Overview](documentation/assets/trajectories-overview.jpg)
+
 ---
 
 ## Table of Contents
