@@ -18,7 +18,9 @@ Then open http://localhost:8000/ in a browser.
 """
 
 import json
+import os
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -39,6 +41,7 @@ with open(DATA_PATH) as f:
 
 # Precompute candidate pair features once for instantaneous live re-resolution
 CANDIDATE_FEATURES = extract_all_candidate_features(OBSERVATIONS)
+DATA_LOCK = threading.Lock()
 
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -129,11 +132,14 @@ class Handler(BaseHTTPRequestHandler):
             weights = body.get("weights") or {}
             use_persistent_tokens = bool(body.get("use_persistent_tokens", True))
             try:
+                with DATA_LOCK:
+                    obs_snapshot = OBSERVATIONS
+                    feat_snapshot = CANDIDATE_FEATURES
                 result = resolve(
-                    OBSERVATIONS,
+                    obs_snapshot,
                     weights=weights,
                     threshold=threshold,
-                    precomputed_features=CANDIDATE_FEATURES,
+                    precomputed_features=feat_snapshot,
                     use_persistent_tokens=use_persistent_tokens,
                 )
             except Exception as e:  # pragma: no cover - defensive for a live demo
@@ -188,14 +194,16 @@ class Handler(BaseHTTPRequestHandler):
                     "return_summary": True,
                 }
                 new_obs, summary = make_population(**gen_params)
-                OBSERVATIONS = new_obs
-                CANDIDATE_FEATURES = extract_all_candidate_features(OBSERVATIONS)
+                new_features = extract_all_candidate_features(new_obs)
+                with DATA_LOCK:
+                    OBSERVATIONS = new_obs
+                    CANDIDATE_FEATURES = new_features
 
-                # Save to disk only if explicitly requested (defaults to False)
-                if body.get("save_to_disk", False):
-                    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-                    with open(DATA_PATH, "w") as f:
-                        json.dump(OBSERVATIONS, f, indent=2)
+                    # Save to disk only if explicitly requested (defaults to False)
+                    if body.get("save_to_disk", False):
+                        DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+                        with open(DATA_PATH, "w") as f:
+                            json.dump(OBSERVATIONS, f, indent=2)
 
                 threshold = float(body.get("threshold", 0.65))
                 weights = body.get("weights") or {}
@@ -219,8 +227,12 @@ class Handler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/generate/batch":
             try:
-                out_path = body.get("output_path") or str(BACKEND_DIR / "data" / "massive_dataset.jsonl")
-                out_p = Path(out_path).resolve()
+                data_root = (BACKEND_DIR / "data").resolve()
+                raw_out = body.get("output_path")
+                out_p = Path(raw_out).resolve() if raw_out else (data_root / "massive_dataset.jsonl")
+                if data_root not in out_p.parents and out_p.parent != data_root:
+                    self._send_json({"error": "output_path must reside inside backend/data"}, 403)
+                    return
                 ok, msg = BatchGenerationJob().start(body, out_p)
                 if ok:
                     self._send_json({"status": "ok", "job_id": msg, "output_path": str(out_p)})
@@ -239,8 +251,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 target_preview_obs = int(body.get("target_preview_obs", 400))
                 new_obs, summary = generate_preview_sample(body, target_obs=target_preview_obs)
-                OBSERVATIONS = new_obs
-                CANDIDATE_FEATURES = extract_all_candidate_features(OBSERVATIONS)
+                new_features = extract_all_candidate_features(new_obs)
+                with DATA_LOCK:
+                    OBSERVATIONS = new_obs
+                    CANDIDATE_FEATURES = new_features
                 threshold = float(body.get("threshold", 0.65))
                 weights = body.get("weights") or {}
                 use_persistent_tokens = bool(body.get("use_persistent_tokens", True))
@@ -265,11 +279,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    host = os.environ.get("HOST", "127.0.0.1")
     port = 8000
     if len(sys.argv) > 1:
         port = int(sys.argv[1])
-    httpd = ThreadingHTTPServer(("0.0.0.0", port), Handler)
-    print(f"Trajectories POC serving on http://localhost:{port}  "
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    print(f"Trajectories POC serving on http://{host}:{port}  "
           f"({len(OBSERVATIONS)} mock observations loaded)")
     try:
         httpd.serve_forever()
