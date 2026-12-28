@@ -40,3 +40,9 @@ ENV/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Test caches & generated batch datasets
+.pytest_cache/
+backend/data/massive_dataset*
+*.jsonl
+*.jsonl.gz
