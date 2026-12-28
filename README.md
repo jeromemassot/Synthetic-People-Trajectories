@@ -1,4 +1,4 @@
-# Trajectories — Temporal Entity Resolution Engine & Interactive Visualizer
+# Synthetic-People-Trajectories — Synthetic Mobility Data Generator & Temporal Entity Resolution Engine
 
 ![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
