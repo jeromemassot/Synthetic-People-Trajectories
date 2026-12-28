@@ -378,7 +378,7 @@ Most of the Phase 1 items and several Phase 2 items above have since been implem
 | **Algorithmic Core & Explainability** | **4.5 / 5** | Zero-dependency 4-stage pipeline with per-pair feature breakdowns and transitive cannot-link constraints. |
 | **Data Generation & Realism** | **4.5 / 5** | Realistic mobility tiers, marriage/divorce surname dynamics, phone reallocation, DOB noise, and streaming batch export (`data_gen.py` / `massive_gen.py` are large files that could be further modularized). |
 | **Automated Testing & Verification** | **4.5 / 5** | 49 passing unit/integration tests + CI; missing HTTP endpoint tests for `server.py` and frontend UI tests. |
-| **Documentation & Accuracy** | **4.5 / 5** | Comprehensive, portable markdown documentation organized under `Documentation/` alongside root `README.md`. |
+| **Documentation & Accuracy** | **4.5 / 5** | Comprehensive, portable markdown documentation organized under `documentation/` alongside root `README.md`. |
 | **Frontend Architecture & UI** | **3.5 / 5** | Rich Leaflet map, timeline player, and generator UI with SRI hashes; `frontend/app.js` (2,378 lines) is monolithic and uses `innerHTML` templates for synthetic data. |
 | **Security & Concurrency Hygiene** | **4.0 / 5** | No secrets/PII; `DATA_LOCK`, `backend/data` batch path containment, static path traversal check, and `127.0.0.1` default bind. |
 | **Public Open-Source Readiness** | **4.5 / 5** | Zero-dependency runtime, Apache-2.0 `LICENSE`, GitHub Actions CI, and clean `.gitignore`. |
