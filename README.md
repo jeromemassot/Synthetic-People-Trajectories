@@ -355,10 +355,11 @@ Trajectories/
 │   ├── styles.css             # Responsive styling with light/dark theme CSS variables
 │   └── app.js                 # State manager, map timeline player, and generator controller
 ├── documentation/
+│   ├── How-To.md             # Step-by-step user guide with UI screenshots
 │   ├── DataGeneration.md     # In-depth design documentation for 3 mobility archetypes & kinematics
 │   ├── RelocationBehavior.md # In-depth design documentation for dual-regime spatial modeling
 │   ├── DateOfBirth.md        # In-depth design documentation for DOB noise & boundary tolerance
-│   └── codebase-analysis.md  # Technical analysis, quality scorecard & architectural roadmap
+│   └── codebase-analysis.md  # Technical analysis, quality scorecard & release readiness
 ├── LICENSE                   # Apache-2.0 license
 └── README.md                 # Platform overview & comprehensive documentation
 ```
@@ -378,6 +379,8 @@ Trajectories/
 - **No external packages required** — everything runs strictly on the Python Standard Library.
 
 ### Running the Application
+
+*(For a visual walkthrough with screenshots covering dataset creation and entity resolution, see the [How-To Guide](documentation/How-To.md).)*
 
 1. **Start the backend server**:
    ```bash
